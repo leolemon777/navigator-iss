@@ -1,0 +1,156 @@
+{
+  "timestamp": "2026-12-07T08:50:47.636Z",
+  "bundlePath": "dist-wall/index.html",
+  "bundleSizeBytes": 626821,
+  "viewport": {
+    "width": 1440,
+    "height": 810
+  },
+  "webgl": {
+    "vendor": "Google Inc. (NVIDIA)",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 (0x00002786) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+  },
+  "externalNetworkRequests": 0,
+  "externalRequestUrls": [],
+  "consoleErrorCount": 0,
+  "consoleWarningCount": 0,
+  "pageExceptionCount": 0,
+  "consoleErrors": [],
+  "consoleWarnings": [],
+  "pageExceptions": [],
+  "shots": [
+    {
+      "id": "01_hero_jupiter",
+      "label": "01 // 木星洛希极限 · 巨构全景 (Hero · Jupiter Roche Limit)",
+      "file": "qa/01_hero_jupiter.png",
+      "metrics": {
+        "fps": 62,
+        "triangles": 155039,
+        "drawCalls": 524,
+        "weather": "jupiter",
+        "view": "hero",
+        "exploded": false,
+        "explodeProgress": 0,
+        "calloutCount": 0,
+        "calloutOverlaps": 0,
+        "calloutOutOfBounds": 0
+      },
+      "imageStats": {
+        "meanLuminance": 96.02,
+        "whiteoutPct": 0,
+        "deepSpacePct": 26.65
+      }
+    },
+    {
+      "id": "02_hero_earth",
+      "label": "02 // 领航低轨极光 · 冰封地球 (Frozen Earth Limb & 10,000 Engines)",
+      "file": "qa/02_hero_earth.png",
+      "metrics": {
+        "fps": 55.6,
+        "triangles": 166431,
+        "drawCalls": 525,
+        "weather": "earth",
+        "view": "hero",
+        "exploded": false,
+        "explodeProgress": 0,
+        "calloutCount": 0,
+        "calloutOverlaps": 0,
+        "calloutOutOfBounds": 0
+      },
+      "imageStats": {
+        "meanLuminance": 45.94,
+        "whiteoutPct": 0.04,
+        "deepSpacePct": 30.73
+      }
+    },
+    {
+      "id": "03_hero_flare",
+      "label": "03 // 太阳氦闪警报 · 日冕风暴 (Solar Helium Flash Alert)",
+      "file": "qa/03_hero_flare.png",
+      "metrics": {
+        "fps": 54.5,
+        "triangles": 144497,
+        "drawCalls": 523,
+        "weather": "flare",
+        "view": "hero",
+        "exploded": false,
+        "explodeProgress": 0,
+        "calloutCount": 0,
+        "calloutOverlaps": 0,
+        "calloutOutOfBounds": 0
+      },
+      "imageStats": {
+        "meanLuminance": 58.48,
+        "whiteoutPct": 0,
+        "deepSpacePct": 19.13
+      }
+    },
+    {
+      "id": "04_detail_moss",
+      "label": "04 // 离心环与 MOSS 550W 特写 (Detail · Habitation Ring & MOSS Red Eye)",
+      "file": "qa/04_detail_moss.png",
+      "metrics": {
+        "fps": 57.8,
+        "triangles": 149331,
+        "drawCalls": 475,
+        "weather": "jupiter",
+        "view": "detail",
+        "exploded": false,
+        "explodeProgress": 0,
+        "calloutCount": 0,
+        "calloutOverlaps": 0,
+        "calloutOutOfBounds": 0
+      },
+      "imageStats": {
+        "meanLuminance": 88.73,
+        "whiteoutPct": 0.06,
+        "deepSpacePct": 5.08
+      }
+    },
+    {
+      "id": "05_explode_100",
+      "label": "05 // 100% 空间站轴向拆解 · 8 组双语 CAD 标注 (100% Axial Explode)",
+      "file": "qa/05_explode_100.png",
+      "metrics": {
+        "fps": 57.9,
+        "triangles": 155039,
+        "drawCalls": 525,
+        "weather": "jupiter",
+        "view": "explode",
+        "exploded": true,
+        "explodeProgress": 1,
+        "calloutCount": 8,
+        "calloutOverlaps": 0,
+        "calloutOutOfBounds": 0
+      },
+      "imageStats": {
+        "meanLuminance": 55.91,
+        "whiteoutPct": 0,
+        "deepSpacePct": 41.14
+      }
+    },
+    {
+      "id": "06_ignite_peak",
+      "label": "06 // 点燃木星 · 超载等离子激波峰值帧 (Space · Jovian Ignition Peak)",
+      "file": "qa/06_ignite_peak.png",
+      "metrics": {
+        "fps": 43.7,
+        "triangles": 155081,
+        "drawCalls": 526,
+        "weather": "jupiter",
+        "view": "hero",
+        "exploded": false,
+        "explodeProgress": 0,
+        "calloutCount": 0,
+        "calloutOverlaps": 0,
+        "calloutOutOfBounds": 0
+      },
+      "imageStats": {
+        "meanLuminance": 99.09,
+        "whiteoutPct": 0.05,
+        "deepSpacePct": 23.24
+      }
+    }
+  ]
+}

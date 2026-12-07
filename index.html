@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>UEGC · NAVIGATOR INTERNATIONAL SPACE STATION // 流浪地球 · 领航员号国际空间站</title>
+    <style>
+      :root {
+        --bg-obsidian: #080b11;
+        --bg-panel: rgba(8, 11, 17, 0.78);
+        --bg-panel-strong: rgba(10, 14, 22, 0.90);
+        --fg-ivory: #eef2f7;
+        --fg-muted: rgba(216, 226, 238, 0.68);
+        --fg-dim: rgba(180, 195, 214, 0.45);
+        --accent-uegc: #e8562a;
+        --accent-uegc-glow: rgba(232, 86, 42, 0.36);
+        --accent-cyan: #4cc9ff;
+        --accent-cyan-glow: rgba(76, 201, 255, 0.30);
+        --border-hairline: rgba(238, 242, 247, 0.14);
+        --border-strong: rgba(238, 242, 247, 0.28);
+        --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+        --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg-obsidian);
+        color: var(--fg-ivory);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #canvas-container {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+      }
+
+      #canvas-container canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* SVG Overlay for CAD Explode Leader Lines */
+      #callout-svg {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 5;
+        pointer-events: none;
+        opacity: 0;
+        transition: none;
+      }
+
+      #callout-svg.visible {
+        opacity: 1;
+        transition: opacity 0.25s ease;
+      }
+
+      #callout-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 6;
+        pointer-events: none;
+      }
+
+      .callout-card {
+        position: fixed;
+        width: 248px;
+        padding: 9px 12px;
+        background: rgba(8, 11, 17, 0.86);
+        border: 1px solid rgba(238, 242, 247, 0.18);
+        border-left: 2.5px solid var(--accent-uegc);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+        opacity: 0;
+        transform: translateY(4px);
+        transition: none;
+        pointer-events: none;
+      }
+
+      .callout-card.right-side {
+        border-left: 1px solid rgba(238, 242, 247, 0.18);
+        border-right: 2.5px solid var(--accent-cyan);
+        text-align: right;
+      }
+
+      .callout-card.visible {
+        opacity: 1;
+        transform: translateY(0);
+        transition: opacity 0.22s ease, transform 0.22s ease;
+      }
+
+      .callout-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-bottom: 3px;
+      }
+
+      .callout-card.right-side .callout-header {
+        flex-direction: row-reverse;
+      }
+
+      .callout-code {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        color: var(--accent-uegc);
+        font-weight: 700;
+      }
+
+      .callout-card.right-side .callout-code {
+        color: var(--accent-cyan);
+      }
+
+      .callout-en {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        letter-spacing: 0.06em;
+        color: var(--fg-dim);
+        text-transform: uppercase;
+      }
+
+      .callout-title {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--fg-ivory);
+        letter-spacing: 0.03em;
+        margin-bottom: 3px;
+      }
+
+      .callout-spec {
+        font-size: 10.5px;
+        line-height: 1.35;
+        color: var(--fg-muted);
+      }
+
+      /* Aerospace Editorial HUD */
+      #hud-root {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        pointer-events: none;
+        transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      #hud-root.hud-hidden {
+        opacity: 0;
+      }
+
+      #hud-root.hud-hidden .interactive {
+        pointer-events: none !important;
+      }
+
+      .interactive {
+        pointer-events: auto;
+      }
+
+      /* Top-Left Aerospace Plaque */
+      .hud-plaque {
+        position: fixed;
+        top: 20px;
+        left: 24px;
+        max-width: 520px;
+        padding: 13px 18px 13px 16px;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-hairline);
+        border-left: 3px solid var(--accent-uegc);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+      }
+
+      .plaque-eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        color: var(--fg-muted);
+        text-transform: uppercase;
+        margin-bottom: 5px;
+      }
+
+      .uegc-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent-uegc);
+        box-shadow: 0 0 10px var(--accent-uegc);
+        animation: mossPulse 2.4s infinite ease-in-out;
+      }
+
+      @keyframes mossPulse {
+        0%, 100% { opacity: 0.65; transform: scale(0.92); }
+        50% { opacity: 1; transform: scale(1.12); }
+      }
+
+      .plaque-title {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: var(--fg-ivory);
+        line-height: 1.25;
+        margin-bottom: 6px;
+      }
+
+      .plaque-telemetry {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--fg-muted);
+        letter-spacing: 0.02em;
+      }
+
+      .telemetry-sep {
+        color: rgba(238, 242, 247, 0.25);
+      }
+
+      .mood-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 1px 7px;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--accent-cyan);
+        background: rgba(76, 201, 255, 0.11);
+        border: 1px solid rgba(76, 201, 255, 0.34);
+        letter-spacing: 0.04em;
+      }
+
+      .mood-badge.flare-mode {
+        color: #ff8a5c;
+        background: rgba(232, 86, 42, 0.16);
+        border-color: rgba(232, 86, 42, 0.48);
+      }
+
+      /* Top-Right Atmosphere & Utility Pills */
+      .hud-top-right {
+        position: fixed;
+        top: 20px;
+        right: 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+      }
+
+      .pill-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-hairline);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+      }
+
+      .hud-btn {
+        appearance: none;
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--fg-muted);
+        font-family: var(--font-sans);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.03em;
+        padding: 6px 11px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.18s ease;
+      }
+
+      .hud-btn:hover {
+        color: var(--fg-ivory);
+        background: rgba(238, 242, 247, 0.07);
+        border-color: rgba(238, 242, 247, 0.14);
+      }
+
+      .hud-btn.active {
+        color: var(--fg-ivory);
+        background: rgba(232, 86, 42, 0.18);
+        border-color: rgba(232, 86, 42, 0.62);
+        box-shadow: inset 0 0 12px rgba(232, 86, 42, 0.16);
+      }
+
+      .hud-btn.active-cyan {
+        color: var(--fg-ivory);
+        background: rgba(76, 201, 255, 0.16);
+        border-color: rgba(76, 201, 255, 0.56);
+        box-shadow: inset 0 0 12px rgba(76, 201, 255, 0.14);
+      }
+
+      .key-cap {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        padding: 1px 5px;
+        color: var(--fg-ivory);
+        background: rgba(238, 242, 247, 0.10);
+        border: 1px solid rgba(238, 242, 247, 0.20);
+        letter-spacing: 0.04em;
+      }
+
+      /* Bottom Control Dock */
+      .hud-bottom-dock {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 9px;
+        background: var(--bg-panel-strong);
+        border: 1px solid var(--border-hairline);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.62);
+        white-space: nowrap;
+      }
+
+      .dock-divider {
+        width: 1px;
+        height: 22px;
+        background: var(--border-hairline);
+        margin: 0 2px;
+      }
+
+      .ignite-btn {
+        border-color: rgba(232, 86, 42, 0.48);
+        color: #ffb89e;
+        background: rgba(232, 86, 42, 0.12);
+      }
+
+      .ignite-btn:hover {
+        background: rgba(232, 86, 42, 0.26);
+        border-color: var(--accent-uegc);
+        color: #ffffff;
+      }
+
+      .ignite-btn.igniting {
+        background: rgba(232, 86, 42, 0.36);
+        border-color: #ff7c52;
+        color: #ffffff;
+        box-shadow: 0 0 18px rgba(232, 86, 42, 0.45);
+      }
+
+      /* Ignition Event Banner */
+      #ignition-banner {
+        position: fixed;
+        top: 96px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-8px);
+        padding: 7px 18px;
+        background: rgba(14, 10, 12, 0.88);
+        border: 1px solid rgba(232, 86, 42, 0.65);
+        border-top: 2px solid var(--accent-uegc);
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        letter-spacing: 0.14em;
+        color: var(--fg-ivory);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+        box-shadow: 0 8px 28px rgba(232, 86, 42, 0.26);
+      }
+
+      #ignition-banner.visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .banner-tag {
+        color: var(--accent-uegc);
+        font-weight: 700;
+      }
+
+      /* Subtle corner framing reticles */
+      .reticle-corner {
+        position: fixed;
+        width: 14px;
+        height: 14px;
+        border-color: rgba(238, 242, 247, 0.18);
+        border-style: solid;
+        pointer-events: none;
+      }
+      .reticle-tl { top: 10px; left: 10px; border-width: 1px 0 0 1px; }
+      .reticle-tr { top: 10px; right: 10px; border-width: 1px 1px 0 0; }
+      .reticle-bl { bottom: 10px; left: 10px; border-width: 0 0 1px 1px; }
+      .reticle-br { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; }
+
+      /* Mini floating hint when HUD hidden */
+      #hud-restore-pill {
+        position: fixed;
+        bottom: 16px;
+        right: 20px;
+        z-index: 12;
+        padding: 5px 10px;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--fg-muted);
+        background: rgba(8, 11, 17, 0.72);
+        border: 1px solid var(--border-hairline);
+        cursor: pointer;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+      }
+
+      #hud-restore-pill.visible {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="canvas-container"></div>
+    <svg id="callout-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="callout-layer"></div>
+
+    <div id="hud-root">
+      <div class="reticle-corner reticle-tl"></div>
+      <div class="reticle-corner reticle-tr"></div>
+      <div class="reticle-corner reticle-bl"></div>
+      <div class="reticle-corner reticle-br"></div>
+
+      <!-- Top-Left Plaque -->
+      <div class="hud-plaque">
+        <div class="plaque-eyebrow">
+          <span class="uegc-dot"></span>
+          <span>UEGC · NAVIGATOR INTERNATIONAL SPACE STATION // CN-01</span>
+        </div>
+        <div class="plaque-title">流浪地球 · 领航员号国际空间站</div>
+        <div class="plaque-telemetry">
+          <span>全长 2.5km</span>
+          <span class="telemetry-sep">·</span>
+          <span>双对转离心重力环</span>
+          <span class="telemetry-sep">·</span>
+          <span>550W 领航核心</span>
+          <span class="telemetry-sep">·</span>
+          <span>轨道高度 100,000km</span>
+          <span class="telemetry-sep">·</span>
+          <span id="active-mood-badge" class="mood-badge">木星洛希极限</span>
+        </div>
+      </div>
+
+      <!-- Top-Right Atmosphere & Utility Pills -->
+      <div class="hud-top-right">
+        <div class="pill-group interactive" role="group" aria-label="轨道天象模式">
+          <button class="hud-btn active" data-weather="jupiter" title="快捷键 3 循环切换天象">
+            <span class="key-cap">3</span>
+            <span>木星洛希极限</span>
+          </button>
+          <button class="hud-btn" data-weather="earth">
+            <span>领航低轨极光</span>
+          </button>
+          <button class="hud-btn" data-weather="flare">
+            <span>太阳氦闪警报</span>
+          </button>
+        </div>
+        <div class="pill-group interactive" role="group" aria-label="系统辅助控制">
+          <button class="hud-btn" id="btn-audio" title="切换深空程序化原声 (M)">
+            <span class="key-cap">M</span>
+            <span id="audio-label">深空原声 · 关</span>
+          </button>
+          <button class="hud-btn" id="btn-hide-hud" title="隐藏或显示界面 (H)">
+            <span class="key-cap">H</span>
+            <span>隐界</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ignition Status Banner -->
+      <div id="ignition-banner">
+        <span class="banner-tag">[MOSS 550W // OVERDRIVE]</span>
+        <span id="ignition-status-text">领航员号全功率超载 · 高能等离子束引燃木星捕获氢氧流</span>
+      </div>
+
+      <!-- Bottom Control Dock -->
+      <div class="hud-bottom-dock interactive" role="toolbar" aria-label="视角与工程控制">
+        <button class="hud-btn active" data-view="hero">
+          <span class="key-cap">1</span>
+          <span>巨构全景</span>
+        </button>
+        <button class="hud-btn" data-view="detail">
+          <span class="key-cap">2</span>
+          <span>离心环与 MOSS 特写</span>
+        </button>
+        <button class="hud-btn" data-view="explode">
+          <span class="key-cap">4</span>
+          <span>空间站轴向拆解</span>
+        </button>
+        <div class="dock-divider"></div>
+        <button class="hud-btn ignite-btn" id="btn-ignite">
+          <span class="key-cap">Space</span>
+          <span>点燃木星</span>
+        </button>
+      </div>
+    </div>
+
+    <button id="hud-restore-pill">[H] 恢复领航员界面</button>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
